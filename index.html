@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Le Sablier</title>
+<meta name="claude:search" content="Jeu de devinettes en français à jouer sur un seul téléphone qu'on se passe, à deux ou en deux équipes. Trois manches avec les mêmes mots : décrire, un seul mot, mimer, contre la montre. Plus de 3000 mots, à filtrer par thème et par difficulté, en vertical ou en paysage, grand sablier dessiné, écrans jaune, rose et turquoise. Façon Time's Up, party game, jeu d'ambiance.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc928">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Le Sablier">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Jaune à l'accueil, rose pour l'équipe 1, turquoise pour l'équipe 2. Une seule palette, clair et sombre. */
+:root{--ink:#2a1038;--paper:#fff;--y:#ffc928;--p:#ff7d9c;--t:#2fcabd;--bg:var(--y)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .25s}
+body.c0{--bg:var(--p)}body.c1{--bg:var(--t)}
+h1,h2,.big,.btn,.word,.num{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05}
+h1{font-size:52px;margin:0}h2{font-size:38px;margin:0;text-wrap:balance;overflow-wrap:anywhere}p{margin:0}
+#app{min-height:100%;max-width:480px;margin:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:18px}
+#app.mid{text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:block;width:100%;min-height:64px;padding:14px 20px;border-radius:20px;background:var(--ink);color:#fff;font-size:26px}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:active{transform:translateY(2px)}
+.txt{background:none;min-height:44px;padding:8px 12px;text-decoration:underline;text-underline-offset:3px;font-weight:800;align-self:center}
+.push{margin-top:auto}
+.sab{display:block;margin:auto;width:100%;height:auto}
+.box{background:var(--paper);border-radius:22px;padding:18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* accueil */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 44%;align-items:center;gap:8px}
+.hero p{margin-top:10px}
+fieldset{border:0;margin:0 0 18px;padding:0}legend,.lab{font-weight:800;padding:0;margin-bottom:8px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:46px;padding:8px 14px;border-radius:14px;background:#f1ebf4;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+input{width:100%;min-height:48px;border:0;border-radius:14px;padding:8px 14px;font:800 17px Nunito,sans-serif;color:var(--ink)}
+#n0{background:var(--p)}#n1{background:var(--t)}
+details summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details ol{margin:0;padding-left:22px}details li{margin-bottom:8px}
+/* jeu */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
+.clock{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px;max-width:260px;margin:0 auto}
+.num{font-size:96px;font-variant-numeric:tabular-nums;text-align:left}
+.low .num{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.12)}}
+.card{flex:1;min-height:190px;display:grid;place-items:center;padding:20px 16px;box-shadow:0 10px 0 rgba(42,16,56,.2);text-align:center}
+.word{overflow-wrap:normal;text-wrap:balance}
+.two{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+.two .btn{min-height:92px;padding:10px}
+/* bilan */
+.list{display:grid;gap:8px;text-align:left}
+.list button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.4);text-align:left;font-weight:800}
+.list button[aria-pressed=true]{background:#fff}
+.list span:last-child{flex:none;font-size:15px}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.score div{border-radius:20px;padding:16px 10px;color:var(--ink);overflow-wrap:anywhere;font-weight:800}
+.score .num{font-size:72px;text-align:center;display:block}
+.rows{display:grid;gap:10px;text-align:left}
+.rows div{display:flex;justify-content:space-between;gap:12px}.rows b{white-space:nowrap}
+.a,.b{display:contents}
+.pic{width:min(66%,32vh);margin:auto}.go{order:8}.quitter{order:9}
+/* paysage : deux colonnes ; .rot tourne l'écran quand le téléphone est verrouillé en vertical */
+body.rot{overflow:hidden}
+body.rot #app{position:fixed;top:0;left:100%;width:100vh;width:100dvh;height:100vw!important;height:100dvw!important;transform-origin:0 0;transform:rotate(90deg);overflow:auto;min-height:0;margin:0}
+body.rot dialog{transform:rotate(90deg)}
+#app.land{max-width:960px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:10px 24px;padding:14px 24px}
+body.rot #app.land{max-width:none}
+.land .top{grid-column:1/-1}.land .a,.land .b{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.land .a:only-child{grid-column:1/-1}.land .pic{width:min(100%,230px)}.land .push{margin-top:0}.land h2{font-size:32px}
+.land.final .pic{display:none}#app.land.final,#app.land.end,#app.land.recap{grid-template-rows:minmax(0,1fr)}
+#app.land.recap{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#app.land.recap{height:100%}.land.recap .b{justify-content:flex-start;overflow:auto}
+#app.land.play{grid-template-columns:112px minmax(0,1fr) 150px}
+#app.land.play{height:100%}.land.play .clock{grid-template-columns:minmax(0,1fr);gap:0;justify-items:center}.land.play .num{font-size:76px;text-align:center}.land.play .sab{max-width:100px}
+.land.play .card{min-height:0;margin-bottom:10px}.land.play .two{grid-template-columns:minmax(0,1fr);grid-template-rows:2fr 3fr;margin-bottom:10px}.land.play .two .btn{min-height:0}
+.land.play .two .btn:last-child{order:0}.land .swap{grid-column:1/-1;justify-self:center}
+.hint{font-size:15px;margin-top:8px}
+dialog{border:0;border-radius:24px;padding:24px;width:min(360px,calc(100vw - 40px));color:var(--ink);background:#fff;text-align:center}
+dialog::backdrop{background:rgba(42,16,56,.75)}dialog h2{margin-bottom:18px}dialog .btn{margin-top:10px}dialog .alt{background:#f1ebf4}
+</style></head><body>
+<main id="app"></main>
+<dialog id="dlg"><h2>Pause</h2><button class="btn" data-a="resume" id="res">Reprendre</button><button class="btn alt" data-a="quit" id="quit">Quitter la partie</button></dialog>
+<script src="words.js"></script>
+<script>
+{
+const app=document.getElementById('app'),dlg=document.getElementById('dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const plur=(n,s)=>n+' '+s+(n>1?'s':'');
+const mmss=s=>{s=Math.round(s);return s<60?s+' s':(s/60|0)+' min '+String(s%60).padStart(2,'0')};
+const THEMES=Object.keys(WORDS);
+const R=[
+ {t:'Décrire',d:'Parle autant que tu veux, sans dire le mot, ni un mot de la même famille, ni le traduire.',b:'bla bla'},
+ {t:'Un seul mot',d:'Les mêmes mots reviennent. Tu ne dis qu’un seul mot pour les faire deviner, et une seule réponse est permise.',b:'un !'},
+ {t:'Mimer',d:'Toujours les mêmes mots, mais plus personne ne parle. Gestes et bruitages seulement.',b:''}];
+const CFG={mode:'duo',names:{duo:['Joueur 1','Joueur 2'],team:['Les Roses','Les Turquoises']},n:30,sec:30,level:'all',land:0,cats:THEMES};
+let S={v:'home',cfg:CFG},tick=null,end=0,beep=0,ac=null,lock=null;
+
+const save=()=>store('sablier',S);
+const LV=[['f','Facile'],['m','Moyen'],['d','Difficile'],['all','Mélange']];
+const words=k=>S.cfg.level==='all'?Object.values(WORDS[k]).flat():WORDS[k][S.cfg.level];
+const names=()=>S.cfg.names[S.cfg.mode].map((x,i)=>x.trim()||CFG.names[S.cfg.mode][i]);
+const duo=()=>S.cfg.mode==='duo';
+const who=()=>S.turn%2;
+
+/* Le sablier : p = part de sable restante en haut */
+function sab(p,o={}){
+ const h=85*p,b=78*(1-p),mime=o.mime;
+ return `<svg class="sab" viewBox="0 0 240 290" aria-hidden="true">
+ <defs><clipPath id="gl"><path d="M66 40H174C174 98 128 116 128 138C128 160 174 178 174 236H66C66 178 112 160 112 138C112 116 66 98 66 40Z"/></clipPath></defs>
+ <ellipse cx="120" cy="281" rx="78" ry="7" fill="#2a1038" opacity=".18"/>
+ <g fill="none" stroke="#2a1038" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="${mime?'M114 134Q34 136 22 72M126 134Q206 136 218 72':'M114 134Q40 126 30 176M126 134Q210 138 216 84'}"/><path d="M98 254V276H86M142 254V276H154"/></g>
+ <path d="M66 40H174C174 98 128 116 128 138C128 160 174 178 174 236H66C66 178 112 160 112 138C112 116 66 98 66 40Z" fill="#fff"/>
+ <g clip-path="url(#gl)"><rect data-s="t" x="60" y="${138-h}" width="120" height="${h}" fill="#ff8a1f"/><path data-s="b" transform="translate(0 ${236-b})" d="M56 14Q120 -14 184 14V120H56Z" fill="#ff8a1f"/>
+ <rect data-s="f" x="118" y="130" width="4" height="106" fill="#ff8a1f" ${p>0&&p<1?'':'opacity="0"'}/><path d="M140 40H174V236H150C158 180 122 160 122 138C122 116 146 98 140 40Z" fill="#2a1038" opacity=".09"/></g>
+ <path d="M78 52Q80 76 92 92" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+ <g fill="#2a1038"><circle cx="102" cy="68" r="8"/><circle cx="138" cy="68" r="8"/></g><circle cx="105" cy="65" r="2.6" fill="#fff"/><circle cx="141" cy="65" r="2.6" fill="#fff"/>
+ ${mime?'<path d="M110 88H130" stroke="#2a1038" stroke-width="5" stroke-linecap="round"/>':'<path d="M106 82Q120 104 134 82Z" fill="#2a1038"/>'}
+ <g fill="#7a3fd0"><rect x="48" y="18" width="144" height="24" rx="12"/><rect x="48" y="234" width="144" height="24" rx="12"/></g><g fill="#5b2aa6"><rect x="48" y="31" width="144" height="11" rx="5.5"/><rect x="48" y="247" width="144" height="11" rx="5.5"/></g>
+ ${o.b?`<path d="M180 2H232Q240 2 240 12V40Q240 50 230 50H204L190 64V50H182Q172 50 172 40V12Q172 2 180 2Z" fill="#fff"/><text x="206" y="32" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="17" fill="#2a1038">${o.b}</text>`:''}</svg>`}
+
+/* Son : créé au premier appui, comme l'exigent les téléphones */
+function tone(f,d=.12,t=0,type='triangle'){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request('screen');else{lock?.release();lock=null}}catch{}};
+
+const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`;
+const V={
+home(){const c=S.cfg,nm=c.names[c.mode],nb=c.cats.reduce((s,k)=>s+words(k).length,0);return `
+ <header class="hero"><div><h1>Le Sablier</h1><p>Trois manches, les mêmes mots, un seul téléphone.</p></div>${sab(.62)}</header>
+ <section class="box">
+ <fieldset><legend>Vous jouez</legend>${seg('mode',[['duo','À deux'],['team','En deux équipes']],c.mode)}</fieldset>
+ <fieldset><legend>${c.mode==='duo'?'Vos prénoms':'Noms des équipes'}</legend><div class="names">${[0,1].map(i=>`<input id="n${i}" maxlength="16" autocomplete="off" aria-label="${c.mode==='duo'?'Joueur':'Équipe'} ${i+1}" value="${esc(nm[i])}">`).join('')}</div></fieldset>
+ <fieldset><legend>Mots à deviner</legend>${seg('n',[[20,20],[30,30],[40,40],[50,50]],c.n)}</fieldset>
+ <fieldset><legend>Secondes par tour</legend>${seg('sec',[[30,30],[45,45],[60,60]],c.sec)}</fieldset>
+ <fieldset><legend>Difficulté des mots</legend>${seg('level',LV,c.level)}</fieldset>
+ <fieldset><legend>Catégories (${nb} mots)</legend><div class="seg cats"><button data-a="cat" data-v="all" aria-pressed="${c.cats.length===THEMES.length}">Toutes</button>${THEMES.map((k,i)=>`<button data-a="cat" data-v="${i}" aria-pressed="${c.cats.length<THEMES.length&&c.cats.includes(k)}">${esc(k)}</button>`).join('')}</div></fieldset>
+ <fieldset style="margin:0"><legend>Écran de jeu</legend>${seg('land',[[0,'Vertical'],[1,'Paysage']],c.land)}${c.land?'<p class="hint">Après avoir appuyé sur Jouer, tourne le téléphone vers la gauche.</p>':''}</fieldset></section>
+ <button class="btn" id="go" data-a="start">Jouer</button>
+ <details class="box" id="ru"><summary>Règles</summary><ol>${R.map(r=>`<li><b>${r.t}.</b> ${r.d}</li>`).join('')}</ol><p>${c.mode==='duo'?'À deux, vous jouez ensemble : chacun fait deviner à son tour, et le but est de finir les trois manches le plus vite possible.':'Chaque équipe joue à tour de rôle et change de personne qui fait deviner à chaque tour. Un mot trouvé vaut un point.'}</p></details>`},
+round(){const r=R[S.r];return `<div class="top"><span>Manche ${S.r+1} sur 3</span><span>${plur(S.cards.length,'mot')}</span></div>
+ <div class="a"><div class="pic">${sab(.8,{b:r.b,mime:S.r===2})}</div></div><div class="b"><h2 style="font-size:48px">${r.t}</h2><p>${r.d}</p>
+ <button class="btn push" data-a="ready">C’est compris</button></div>`},
+ready(){const n=names(),w=who();return `<div class="top"><span>Manche ${S.r+1} : ${R[S.r].t.toLowerCase()}</span><span>${plur(S.deck.length,'mot')} à trouver</span></div>
+ <div class="a"><div class="pic">${sab(1,{mime:S.r===2})}</div></div><div class="b"><h2>${duo()?`${esc(n[w])} fait deviner à ${esc(n[1-w])}`:`À vous, ${esc(n[w])}`}</h2><p>Donne le téléphone à la personne qui fait deviner. Elle seule regarde l’écran.</p>
+ <button class="btn push" data-a="play">Lancer le sablier</button><button class="txt" data-a="menu">Quitter</button></div>`},
+play(){return `<div class="top"><span id="cnt"></span><button class="txt" data-a="pause">Pause</button></div>
+ <div class="clock">${sab(S.left/S.cfg.sec)}<span class="num" id="sec" role="timer"></span></div>
+ <div class="box card"><span class="word" id="w"></span></div>
+ <div class="two"><button class="btn alt" data-a="pass">Passer</button><button class="btn" data-a="ok">Trouvé</button></div>
+ ${S.r===0?'<button class="txt swap" data-a="swap">Personne ne connaît : changer le mot</button>':''}`},
+recap(){const k=S.seen.filter(x=>x.ok).length;return `<div class="a"><h2>${k?plur(k,'mot')+(k>1?' trouvés':' trouvé'):'Aucun mot trouvé'}</h2><p>Une erreur ? Touche un mot pour le corriger.</p><button class="btn go" data-a="next">Valider</button></div>
+ <div class="b"><div class="list">${S.seen.map((x,i)=>`<button data-a="fix" data-v="${i}" aria-pressed="${x.ok}"><span>${esc(x.w)}</span><span>${x.ok?'Trouvé':'Pas trouvé'}</span></button>`).join('')}</div></div>`},
+end(){const[x,y]=board();return `<div class="a"><h2>Fin de la manche ${S.r+1}</h2>${x}</div><div class="b">${y}<p>${duo()?'':'Prochaine manche : les mêmes mots, avec une nouvelle contrainte.'}</p><button class="btn push" data-a="round">Manche ${S.r+2}</button><button class="txt" data-a="menu">Quitter</button></div>`},
+final(){const n=names(),s=tot();let h;
+ if(duo())h=S.rec?'Nouveau record !':'Vous avez tout trouvé !';else h=s[0]===s[1]?'Égalité parfaite':`Victoire : ${esc(n[s[0]>s[1]?0:1])}`;
+ const[x,y]=board();return `<div class="a"><div class="pic" style="max-width:150px">${sab(0)}</div><h2>${h}</h2>${x}</div><div class="b">${y}
+ <button class="btn push" data-a="start">Rejouer</button><button class="txt" data-a="quit">Changer les réglages</button></div>`}};
+const tot=()=>[0,1].map(i=>S.pts.reduce((a,r)=>a+r[i],0));
+function board(){const n=names(),s=tot(),done=R.slice(0,S.r+1);
+ if(duo()){const T=S.time.reduce((a,b)=>a+b,0);return [`<div class="box"><span class="big" style="font-size:52px">${mmss(T)}</span><p>de jeu en tout${S.v==='final'&&S.best?`, record : ${mmss(S.best)}`:''}</p></div>`,`<div class="box rows">${done.map((r,i)=>`<div><span>${r.t}</span><b>${mmss(S.time[i])}, ${plur(S.tours[i],'tour')}</b></div>`).join('')}</div>`]}
+ return [`<div class="score">${[0,1].map(i=>`<div style="background:${i?'var(--t)':'var(--p)'};border:4px solid #fff">${esc(n[i])}<span class="num">${s[i]}</span></div>`).join('')}</div>`,`<div class="box rows">${done.map((r,i)=>`<div><span>${r.t}</span><b>${S.pts[i][0]} à ${S.pts[i][1]}</b></div>`).join('')}</div>`]}
+
+function draw(){
+ const open=[...app.querySelectorAll('details[open]')].map(d=>d.id);
+ app.innerHTML=V[S.v]();app.className=S.v==='home'?'':'mid '+S.v;app.scrollTop=0;
+ open.forEach(i=>document.getElementById(i)?.setAttribute('open',''));
+ const col=['ready','play','recap'].includes(S.v)?'c'+who():S.v==='final'&&!duo()&&tot()[0]!==tot()[1]?'c'+(tot()[0]>tot()[1]?0:1):'';
+ document.body.className=col;layout();document.querySelector('meta[name=theme-color]').content={c0:'#ff7d9c',c1:'#2fcabd'}[col]||'#ffc928';
+ if(S.v==='play'){word();clock()}
+ save()}
+/* Paysage : deux colonnes si l'option est choisie ou si le téléphone est déjà couché ; on tourne l'écran si le téléphone reste en vertical */
+function layout(){const W=innerWidth,H=innerHeight,game=S.v!=='home',on=!!S.cfg.land;
+ app.classList.toggle('land',game&&(on||W>H&&H<560));document.body.classList.toggle('rot',game&&on&&H>W)}
+const go=v=>{S.v=v;draw();scrollTo(0,0)};
+function word(){const e=document.getElementById('w'),w=S.deck[0],L=Math.max(...w.split(/\s/).map(x=>x.length));
+ e.textContent=w;const c=e.parentNode,land=app.classList.contains('land');
+ let z=Math.max(22,Math.min(land?84:58,(c.clientWidth-36)/(L*.6)));const fit=()=>e.style.fontSize=z+'px';fit();
+ while(z>22&&(e.scrollWidth>c.clientWidth-30||e.offsetHeight>c.clientHeight-28)){z-=2;fit()}
+ document.getElementById('cnt').textContent=plur(S.seen.filter(x=>x.ok).length,'mot')+' sur ce tour'}
+function clock(){const p=Math.max(0,S.left/S.cfg.sec),q=k=>app.querySelector(`[data-s=${k}]`),h=85*p;
+ document.getElementById('sec').textContent=Math.ceil(S.left);
+ q('t').setAttribute('y',138-h);q('t').setAttribute('height',h);q('b').setAttribute('transform',`translate(0 ${236-78*(1-p)})`);
+ app.querySelector('.clock').classList.toggle('low',S.left<=5)}
+function run(){clearInterval(tick);end=performance.now()+S.left*1000;beep=Math.ceil(S.left);awake(true);
+ tick=setInterval(()=>{S.left=Math.max(0,(end-performance.now())/1000);const c=Math.ceil(S.left);
+  if(c<beep){beep=c;if(c<=5&&c>0)tone(660,.08);save()}
+  clock();if(S.left<=0)over(true)},100)}
+const stop=()=>{clearInterval(tick);tick=null};
+const mark=(w,ok)=>{const x=S.seen.find(x=>x.w===w);x?x.ok=ok:S.seen.push({w,ok})};
+function over(time){stop();awake(false);if(time){mark(S.deck[0],false);tone(170,.7,0,'sawtooth');buzz([200,80,300])}else[520,660,880].forEach((f,i)=>tone(f,.2,i*.12));go('recap')}
+function pause(){if(S.v!=='play'||dlg.open)return;stop();save();dlg.querySelector('h2').textContent='Pause';dlg.showModal()}
+function fresh(k,not=[]){const all=S.cfg.cats.flatMap(words);let seen=new Set(load('sablier-vus',[]));
+ let pool=all.filter(w=>!seen.has(w)&&!not.includes(w));
+ if(pool.length<k){seen=new Set([...seen].filter(w=>!all.includes(w)));pool=all.filter(w=>!not.includes(w))}
+ const out=mix(pool).slice(0,k);store('sablier-vus',[...seen,...out]);return out}
+
+const A={
+ set(b){const k=b.dataset.k,v=b.dataset.v;S.cfg[k]=k==='mode'||k==='level'?v:+v;draw();app.querySelector(`[data-k=${k}][data-v="${v}"]`).focus()},
+ cat(b){const k=THEMES[b.dataset.v],c=S.cfg.cats,N=THEMES.length;S.cfg.cats=!k?THEMES:c.length===N?[k]:c.includes(k)?(c.length>1?c.filter(x=>x!==k):THEMES):[...c,k];draw();app.querySelector(`[data-a=cat][data-v="${b.dataset.v}"]`).focus()},
+ start(){const cards=fresh(S.cfg.n);S={cfg:S.cfg,cards,deck:mix(cards),r:0,turn:Math.random()*2|0,pts:[[0,0],[0,0],[0,0]],time:[0,0,0],tours:[0,0,0],seen:[],left:0};go('round')},
+ ready(){go('ready')},
+ play(){S.deck=mix(S.deck);S.pile=[...S.deck];S.seen=[];S.left=S.cfg.sec;go('play');tone(520,.15);run()},
+ ok(){if(!tick)return;mark(S.deck.shift(),true);tone(880,.12);buzz(30);if(!S.deck.length)return over(false);word();save()},
+ pass(){if(!tick)return;const w=S.deck.shift();mark(w,false);S.deck.push(w);tone(300,.1);word();save()},
+ swap(){if(!tick)return;const o=S.deck[0],[w]=fresh(1,S.cards);if(!w)return;for(const l of[S.cards,S.deck,S.pile])l[l.indexOf(o)]=w;S.seen=S.seen.filter(x=>x.w!==o);word();save()},
+ fix(b){const x=S.seen[b.dataset.v];x.ok=!x.ok;draw();app.querySelector(`[data-a=fix][data-v="${b.dataset.v}"]`).focus()},
+ next(){const k=S.seen.filter(x=>x.ok).map(x=>x.w);S.pts[S.r][who()]+=k.length;S.time[S.r]+=S.cfg.sec-S.left;S.tours[S.r]++;
+  S.deck=S.pile.filter(w=>!k.includes(w));S.seen=[];S.turn++;
+  if(S.deck.length)return go('ready');
+  if(S.r<2)return go('end');
+  if(duo()){const id=S.cfg.n+'-'+S.cfg.sec+(S.cfg.level==='all'?'':'-'+S.cfg.level),rec=load('sablier-records',{}),T=S.time.reduce((a,b)=>a+b,0);S.rec=!!rec[id]&&T<rec[id];rec[id]=S.best=Math.min(T,rec[id]??Infinity);store('sablier-records',rec)}
+  [523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.14));go('final')},
+ round(){S.r++;S.deck=mix(S.cards);go('round')},
+ pause,
+ menu(){dlg.querySelector('h2').textContent='Quitter la partie ?';dlg.showModal()},
+ resume(){dlg.close()},
+ quit(){S={cfg:S.cfg};dlg.close();stop();awake(false);go('home')}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+ try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}
+ A[b.dataset.a](b)});
+app.addEventListener('input',e=>{if(e.target.id==='n0'||e.target.id==='n1'){S.cfg.names[S.cfg.mode][+e.target.id[1]]=e.target.value;save()}});
+dlg.addEventListener('close',()=>{if(S.v==='play'&&!tick)run()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('resize',()=>{layout();if(S.v==='play')word()});
+document.fonts?.ready.then(()=>{if(S.v==='play')word()});
+
+function boot(d){const s=d?.v?d:load('sablier',null);
+ if(s&&V[s.v]&&s.cfg)S=s;
+ S.cfg={...CFG,...S.cfg};S.cfg.cats=S.cfg.cats.filter(k=>WORDS[k]);if(!S.cfg.cats.length)S.cfg.cats=THEMES;
+ draw();pause()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script><script>navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
+</body></html>
